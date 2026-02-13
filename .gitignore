@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+usm/
+.env/
+
+# ROS2 build files
+build/
+install/
+log/
+
+# VS Code
+.vscode/
+
+# Images temporaires
+*.jpg
+*.png
+
+# Model weights (si trop lourds)
+*.pt
+*.pth
