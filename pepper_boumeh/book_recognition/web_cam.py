@@ -13,9 +13,10 @@ class PepperBookReco(Node):
     def __init__(self):
         super().__init__("pepper_book_reco")
 
-        # CONNEXION CAMERA PEPPER
+        # CONNEXION CAMERA PEPPER (INCHANGEE)
         self.topic_name = "/pepper_robot/camera/front/camera/image_raw"
 
+        # 🔥 Nouveau mode capture (anti-lag Pepper)
         self.CAPTURE_DURATION = 3.0  # secondes de stabilisation
         self.start_time = time.time()
         self.best_frame = None
@@ -24,7 +25,7 @@ class PepperBookReco(Node):
         self.bridge = CvBridge()
         self.last_frame = None
 
-        # Subscriber camera 
+        # Subscriber caméra (IDENTIQUE)
         self.subscription = self.create_subscription(
             RosImage,
             self.topic_name,
@@ -34,12 +35,12 @@ class PepperBookReco(Node):
 
         self.get_logger().info(f"Subscribing: {self.topic_name}")
 
-        # Timer léger
+        # Timer léger (pas d’IA temps réel)
         self.timer = self.create_timer(0.1, self.process_frame)
 
     def image_callback(self, msg: RosImage):
         try:
-            # Conversion ROS -> OpenCV 
+            # ⚠️ Conversion ROS -> OpenCV (INCHANGEE)
             frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
             self.last_frame = frame
         except Exception as e:
@@ -54,11 +55,11 @@ class PepperBookReco(Node):
 
         frame = self.last_frame.copy()
 
-        # Phase 1 : Capture intelligente pendant 3 secondes
+        # 📸 Phase 1 : Capture intelligente pendant 3 secondes
         if elapsed < self.CAPTURE_DURATION:
             remaining = self.CAPTURE_DURATION - elapsed
 
-            # On garde la frame la plus nette 
+            # On garde la frame la plus nette (simple stratégie)
             self.best_frame = frame
 
             cv2.putText(
@@ -76,7 +77,7 @@ class PepperBookReco(Node):
             cv2.waitKey(1)
             return
 
-        # Phase 2 : Capture finale et inference
+        # 📷 Phase 2 : Capture finale et inference
         if not self.capture_done:
             self.capture_done = True
 
@@ -105,7 +106,7 @@ class PepperBookReco(Node):
             cv2.imshow("Pepper Capture", display)
             cv2.waitKey(1000)
 
-            # Appel direct de infer.py
+            # 🔥 Appel direct de infer.py (TON fichier existant)
             try:
                 self.get_logger().info("Lancement infer.py sur l'image...")
                 subprocess.run(
