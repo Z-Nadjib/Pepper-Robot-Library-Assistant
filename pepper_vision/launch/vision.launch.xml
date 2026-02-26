@@ -1,0 +1,19 @@
+<launch>
+
+    <!-- Node 1 : Connexion au robot Pepper -->
+    <node
+        pkg="pepper_vision"
+        exec="vision"
+        name="pepper_connection"
+        output="screen" />
+
+    <!-- Node 2 : Caméra + capture + reconnaissance livre -->
+    <timer period="3.0">
+        <node
+            pkg="pepper_vision"
+            exec="web_cam"
+            name="pepper_book_reco"
+            output="screen" />
+    </timer>
+
+</launch>

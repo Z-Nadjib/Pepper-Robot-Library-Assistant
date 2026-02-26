@@ -1,0 +1,10 @@
+# PyTorch (CPU)
+torch>=2.0.0,<3.0
+torchvision>=0.15.0,<1.0
+
+# Image processing
+Pillow>=9.0.0,<10.0
+opencv-python>=4.7.0,<5.0
+
+# YAML support (ROS2 nodes often require this)
+PyYAML>=6.0,<7.0
