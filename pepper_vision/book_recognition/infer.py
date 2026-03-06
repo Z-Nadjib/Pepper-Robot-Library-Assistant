@@ -1,14 +1,16 @@
 import sys
 import cv2
 import torch
+import os
 import torch.nn.functional as F
 from PIL import Image
 from torchvision import transforms
 from torchvision.models import MobileNet_V2_Weights
 from ultralytics import YOLO
+from ament_index_python.packages import get_package_share_directory
 
-from src.models.mobileNet import BookMobileNet
-from src.utils import load_model, load_class_to_idx, idx_to_label
+from book_recognition.src.models.mobileNet import BookMobileNet
+from book_recognition.src.utils import load_model, load_class_to_idx, idx_to_label
 
 
 def find_class_id(names_dict, target="book"):
@@ -41,9 +43,13 @@ def main():
     if book_id is None:
         raise RuntimeError("Classe 'book' introuvable dans ce modèle YOLO.")
 
-    # Classifier
-    class_to_idx = load_class_to_idx("experiments/exp_001/class_to_idx.json")
+    # Classifier 
+    pkg_share = get_package_share_directory("pepper_vision")
 
+    json_path = os.path.join(pkg_share, "book_recognition", "experiments", "exp_001", "class_to_idx.json")
+    model_path = os.path.join(pkg_share, "book_recognition", "experiments", "exp_001", "model.pt")
+
+    class_to_idx = load_class_to_idx(json_path)
     weights = MobileNet_V2_Weights.DEFAULT
     mean, std = weights.transforms().mean, weights.transforms().std
     clf_transform = transforms.Compose([
@@ -53,7 +59,7 @@ def main():
     ])
 
     clf = BookMobileNet(num_classes=len(class_to_idx), pretrained=False).to(device)
-    clf = load_model(clf, "experiments/exp_001/model.pt", device)
+    clf = load_model(clf, model_path, device)
     clf.eval()
 
     # Load image
@@ -104,14 +110,27 @@ def main():
 
     probs, clf_conf, pred_idx = classify_pil(clf, pil_crop, clf_transform, device)
     label = idx_to_label(class_to_idx, pred_idx)
+    book_name = BOOK_NAMES.get(label, label)
 
-    print(f"YOLO: book conf={det_conf:.2f} bbox=({x1},{y1})-({x2},{y2})")
-    print(f"CLF : label={label} conf={clf_conf:.2f}")
+    print("YOLO: aucun livre détecté (fallback full-frame)")
+    print(f"CLF : livre={book_name} conf={clf_conf:.2f}")
+
+    BOOK_NAMES = {
+    "livre_0": "LOVECRAFT",
+    "livre_1": "2",
+    "livre_2": "3",
+    "livre_3": "4",
+    "others": "Livre inconnu"
+    }
 
     topk = torch.topk(probs, k=min(3, probs.numel()))
     print("Top-3:")
+
     for p, i in zip(topk.values.tolist(), topk.indices.tolist()):
-        print(f"  {idx_to_label(class_to_idx, int(i))}: {float(p):.2f}")
+        label = idx_to_label(class_to_idx, pred_idx)
+        book_name = BOOK_NAMES.get(label, label)
+
+        print(f"CLF : livre={book_name} conf={clf_conf:.2f}")
 
 
 if __name__ == "__main__":

@@ -109,14 +109,20 @@ class PepperBookReco(Node):
             try:
                 self.get_logger().info("Lancement infer.py sur l'image...")
                 """
-                subprocess.run(
-                    ["python3", "infer.py", save_path],
-                    check=True
+                subprocess.run([
+                    "python3",
+                    "-m",
+                    "book_recognition.infer",
+                    "pepper_capture.jpg"
+                ])
                 )"""
-                infer_path = os.path.join(os.path.dirname(__file__), "infer.py")
-
                 subprocess.run(
-                    ["python3", infer_path, save_path],
+                    [
+                        "python3",
+                        "-m",
+                        "book_recognition.infer",
+                        save_path
+                    ],
                     check=True
                 )
 
@@ -124,7 +130,7 @@ class PepperBookReco(Node):
                 self.get_logger().error(f"Erreur lancement infer.py: {e}")
 
             self.get_logger().info("Inference terminee. Arret du node.")
-            rclpy.shutdown()
+            self.destroy_node()
 
 
 def main(args=None):
