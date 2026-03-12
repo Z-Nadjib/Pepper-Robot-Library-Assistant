@@ -1,0 +1,507 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Status1
+        - /Yolo_preprocessing1
+      Splitter Ratio: 0.5
+    Tree Height: 426
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 1
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 164
+      Enabled: true
+      Line Style:
+        Line Width: 0.029999999329447746
+        Value: Lines
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 10
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 255; 0
+      Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.05000000074505806
+      Name: Trajectory
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /pepper_slam/trajectory
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Front_Camera
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /pepper_robot/camera/front/image_raw
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Depth
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /pepper_robot/camera/depth/image_raw
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Yolo_preprocessing
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/debug/image_raw
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Image
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/depth/augmented
+      Value: true
+    - Alpha: 0.699999988079071
+      Binary representation: false
+      Binary threshold: 100
+      Class: rviz_default_plugins/Map
+      Color Scheme: map
+      Draw Behind: false
+      Enabled: true
+      Name: Map
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /vslam/map
+      Update Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /vslam/map_updates
+      Use Timestamp: false
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Filter (blacklist): ""
+      Filter (whitelist): ""
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+        BumperB_frame:
+          Value: true
+        BumperFL_frame:
+          Value: true
+        BumperFR_frame:
+          Value: true
+        CameraBottom_frame:
+          Value: true
+        CameraBottom_optical_frame:
+          Value: true
+        CameraDepth_frame:
+          Value: true
+        CameraDepth_optical_frame:
+          Value: true
+        CameraTop_frame:
+          Value: true
+        CameraTop_optical_frame:
+          Value: true
+        ChestButton_frame:
+          Value: true
+        Head:
+          Value: true
+        HeadTouchFront_frame:
+          Value: true
+        HeadTouchMiddle_frame:
+          Value: true
+        HeadTouchRear_frame:
+          Value: true
+        Hip:
+          Value: true
+        ImuBaseAccelerometer_frame:
+          Value: true
+        ImuTorsoAccelerometer_frame:
+          Value: true
+        ImuTorsoGyrometer_frame:
+          Value: true
+        LBicep:
+          Value: true
+        LElbow:
+          Value: true
+        LFinger11_link:
+          Value: true
+        LFinger12_link:
+          Value: true
+        LFinger13_link:
+          Value: true
+        LFinger21_link:
+          Value: true
+        LFinger22_link:
+          Value: true
+        LFinger23_link:
+          Value: true
+        LFinger31_link:
+          Value: true
+        LFinger32_link:
+          Value: true
+        LFinger33_link:
+          Value: true
+        LFinger41_link:
+          Value: true
+        LFinger42_link:
+          Value: true
+        LFinger43_link:
+          Value: true
+        LForeArm:
+          Value: true
+        LHandTouchBack_frame:
+          Value: true
+        LShoulder:
+          Value: true
+        LSpeaker_frame:
+          Value: true
+        LThumb1_link:
+          Value: true
+        LThumb2_link:
+          Value: true
+        Neck:
+          Value: true
+        Pelvis:
+          Value: true
+        RBicep:
+          Value: true
+        RElbow:
+          Value: true
+        RFinger11_link:
+          Value: true
+        RFinger12_link:
+          Value: true
+        RFinger13_link:
+          Value: true
+        RFinger21_link:
+          Value: true
+        RFinger22_link:
+          Value: true
+        RFinger23_link:
+          Value: true
+        RFinger31_link:
+          Value: true
+        RFinger32_link:
+          Value: true
+        RFinger33_link:
+          Value: true
+        RFinger41_link:
+          Value: true
+        RFinger42_link:
+          Value: true
+        RFinger43_link:
+          Value: true
+        RForeArm:
+          Value: true
+        RHandTouchBack_frame:
+          Value: true
+        RShoulder:
+          Value: true
+        RSpeaker_frame:
+          Value: true
+        RThumb1_link:
+          Value: true
+        RThumb2_link:
+          Value: true
+        ShovelLaser_frame:
+          Value: true
+        SonarBack_frame:
+          Value: true
+        SonarFront_frame:
+          Value: true
+        SurroundingFrontLaser_device_frame:
+          Value: true
+        SurroundingFrontLaser_frame:
+          Value: true
+        SurroundingLeftLaser_device_frame:
+          Value: true
+        SurroundingLeftLaser_frame:
+          Value: true
+        SurroundingRightLaser_device_frame:
+          Value: true
+        SurroundingRightLaser_frame:
+          Value: true
+        Tablet_frame:
+          Value: true
+        Tibia:
+          Value: true
+        VerticalLeftLaser_frame:
+          Value: true
+        VerticalRightLaser_frame:
+          Value: true
+        WheelB_link:
+          Value: true
+        WheelFL_link:
+          Value: true
+        WheelFR_link:
+          Value: true
+        base_footprint:
+          Value: true
+        base_link:
+          Value: true
+        l_gripper:
+          Value: true
+        l_wrist:
+          Value: true
+        odom:
+          Value: true
+        r_gripper:
+          Value: true
+        r_wrist:
+          Value: true
+        torso:
+          Value: true
+      Marker Scale: 1
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: false
+      Tree:
+        odom:
+          base_link:
+            torso:
+              ChestButton_frame:
+                {}
+              Hip:
+                Pelvis:
+                  Tibia:
+                    BumperB_frame:
+                      {}
+                    BumperFL_frame:
+                      {}
+                    BumperFR_frame:
+                      {}
+                    ImuBaseAccelerometer_frame:
+                      {}
+                    ShovelLaser_frame:
+                      {}
+                    SonarBack_frame:
+                      {}
+                    SonarFront_frame:
+                      {}
+                    SurroundingFrontLaser_device_frame:
+                      {}
+                    SurroundingFrontLaser_frame:
+                      {}
+                    SurroundingLeftLaser_device_frame:
+                      {}
+                    SurroundingLeftLaser_frame:
+                      {}
+                    SurroundingRightLaser_device_frame:
+                      {}
+                    SurroundingRightLaser_frame:
+                      {}
+                    VerticalLeftLaser_frame:
+                      {}
+                    VerticalRightLaser_frame:
+                      {}
+                    WheelB_link:
+                      {}
+                    WheelFL_link:
+                      {}
+                    WheelFR_link:
+                      {}
+                    base_footprint:
+                      {}
+              ImuTorsoAccelerometer_frame:
+                {}
+              ImuTorsoGyrometer_frame:
+                {}
+              LShoulder:
+                LBicep:
+                  LElbow:
+                    LForeArm:
+                      l_wrist:
+                        LFinger11_link:
+                          LFinger12_link:
+                            LFinger13_link:
+                              {}
+                        LFinger21_link:
+                          LFinger22_link:
+                            LFinger23_link:
+                              {}
+                        LFinger31_link:
+                          LFinger32_link:
+                            LFinger33_link:
+                              {}
+                        LFinger41_link:
+                          LFinger42_link:
+                            LFinger43_link:
+                              {}
+                        LHandTouchBack_frame:
+                          {}
+                        LThumb1_link:
+                          LThumb2_link:
+                            {}
+                        l_gripper:
+                          {}
+              Neck:
+                Head:
+                  CameraBottom_frame:
+                    CameraBottom_optical_frame:
+                      {}
+                  CameraDepth_frame:
+                    CameraDepth_optical_frame:
+                      {}
+                  CameraTop_frame:
+                    CameraTop_optical_frame:
+                      {}
+                  HeadTouchFront_frame:
+                    {}
+                  HeadTouchMiddle_frame:
+                    {}
+                  HeadTouchRear_frame:
+                    {}
+                  LSpeaker_frame:
+                    {}
+                  RSpeaker_frame:
+                    {}
+              RShoulder:
+                RBicep:
+                  RElbow:
+                    RForeArm:
+                      r_wrist:
+                        RFinger11_link:
+                          RFinger12_link:
+                            RFinger13_link:
+                              {}
+                        RFinger21_link:
+                          RFinger22_link:
+                            RFinger23_link:
+                              {}
+                        RFinger31_link:
+                          RFinger32_link:
+                            RFinger33_link:
+                              {}
+                        RFinger41_link:
+                          RFinger42_link:
+                            RFinger43_link:
+                              {}
+                        RHandTouchBack_frame:
+                          {}
+                        RThumb1_link:
+                          RThumb2_link:
+                            {}
+                        r_gripper:
+                          {}
+              Tablet_frame:
+                {}
+      Update Interval: 0
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: odom
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 10.623771667480469
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: -0.05297858268022537
+        Y: -0.05313277989625931
+        Z: 0.002070691902190447
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 1.0897969007492065
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 4.963582992553711
+    Saved: ~
+Window Geometry:
+  Depth:
+    collapsed: false
+  Displays:
+    collapsed: false
+  Front_Camera:
+    collapsed: false
+  Height: 1131
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Image:
+    collapsed: false
+  QMainWindow State: 000000ff00000000fd00000002000000000000035800000300fc0200000004fb0000001a0042006f00740074006f006d002000430061006d006500720061010000003f000001300000000000000000fb000000100044006900730070006c006100790073010000003f00000238000000cc00fffffffb0000000a0049006d006100670065000000027d000000c20000000000000000fb0000000a0049006d006100670065010000027d000000c20000001700ffffff000000030000073e00000107fc0100000003fb0000001800460072006f006e0074005f00430061006d0065007200610100000000000002620000009400fffffffb0000000a0044006500700074006801000002680000026a0000005f00fffffffb000000240059006f006c006f005f00700072006500700072006f00630065007300730069006e006701000004d800000266000000b800ffffff000003e00000030000000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Width: 1854
+  X: 66
+  Y: 32
+  Yolo_preprocessing:
+    collapsed: false
