@@ -47,6 +47,7 @@ setup(
             'tf_to_odom_node = pepper_slam_navigation.processing.tf_to_odom_node:main',
             # vslam_boumeh
             'landmarks_vslam_node = pepper_slam_navigation.vslam_boumeh.landmarks_vslam_node:main',
+            'scale_estimator_node = pepper_slam_navigation.vslam_boumeh.scale_estimator_node:main'
         ],
     },
 )
