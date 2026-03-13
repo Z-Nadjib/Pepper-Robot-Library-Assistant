@@ -48,7 +48,9 @@ setup(
             # vslam_boumeh
             'landmarks_vslam_node = pepper_slam_navigation.vslam_boumeh.landmarks_vslam_node:main',
             'scale_estimator_node = pepper_slam_navigation.vslam_boumeh.scale_estimator_node:main',
+            'vslam_trajectory_node = pepper_slam_navigation.vslam_boumeh.vslam_trajectory_node:main',
             'semantic_cloud_node = pepper_slam_navigation.vslam_boumeh.semantic_cloud_node:main',
+            'visual_occupancy_map_node = pepper_slam_navigation.vslam_boumeh.visual_occupancy_map_node:main',
         ],
     },
 )
