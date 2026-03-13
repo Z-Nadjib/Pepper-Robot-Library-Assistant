@@ -45,6 +45,8 @@ setup(
         'console_scripts': [
             'yolo_preprocessing_node = pepper_slam_navigation.processing.yolo_preprocessing:main',
             'tf_to_odom_node = pepper_slam_navigation.processing.tf_to_odom_node:main',
+            # vslam_boumeh
+            'landmarks_vslam_node = pepper_slam_navigation.vslam_boumeh.landmarks_vslam_node:main',
         ],
     },
 )
