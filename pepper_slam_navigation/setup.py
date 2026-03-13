@@ -34,7 +34,7 @@ setup(
     zip_safe=True,
     maintainer='nadjib',
     maintainer_email='boualem-nadjib.zahaf1@etu.univ-lorraine.fr',
-    description='SLAM from scratch using RGB-D and Visual Odometry for Pepper',
+    description='SLAM from scratch using RGB-D and Odometry without fiducial markers for Pepper',
     license='TODO: License declaration',
     extras_require={
         'test': [
@@ -43,7 +43,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-
+            'yolo_preprocessing_node = pepper_slam_navigation.processing.yolo_preprocessing:main'
         ],
     },
 )
