@@ -1,0 +1,105 @@
+<launch>
+
+  <arg name="bag_path"        default="$(find-pkg-share pepper_slam_navigation)/resource/Try4" />
+  <arg name="rviz_config"     default="$(find-pkg-share pepper_slam_navigation)/config/rviz_config.rviz" />
+  <arg name="use_sim_time"    default="true" />
+  <arg name="yolo_model"      default="yolov8n-seg.pt" />
+  <arg name="yolo_confidence" default="0.45" />
+  <arg name="publish_debug"   default="true" />
+
+  <!-- Robot State Publisher désactivé : le bag NAOqi publie déjà tout l'arbre TF.
+       Le garder crée une boucle TF (double publication des mêmes joints). -->
+
+  <!-- 1. Rosbag Player -->
+  <executable
+    cmd="ros2 bag play $(var bag_path) --clock --rate 1.0 --qos-profile-overrides-path $(find-pkg-share pepper_slam_navigation)/config/qos_override.yaml"
+    output="screen" />
+
+  <!-- 2. TF → /odom  (reconstruit depuis /tf du bag) -->
+  <node pkg="pepper_slam_navigation" exec="tf_to_odom_node" name="tf_to_odom_node" output="screen">
+    <param name="parent_frame" value="odom" />
+    <param name="child_frame"  value="base_link" />
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 3. YOLO Preprocessing :
+         → /camera/masked/image_raw   (RGB, personnes blackout)
+         → /camera/depth/augmented    (depth, personnes=0 + tables=texturées)
+         → /camera/debug/image_raw    (overlay debug) -->
+  <node pkg="pepper_slam_navigation" exec="yolo_preprocessing_node" name="yolo_masking_node" output="screen">
+    <param name="model_path"     value="$(var yolo_model)" />
+    <param name="confidence"     value="$(var yolo_confidence)" />
+    <param name="input_topic"    value="/pepper_robot/camera/front/image_raw" />
+    <param name="depth_topic"    value="/pepper_robot/camera/depth/image_raw" />
+    <param name="dep_info_topic" value="/pepper_robot/camera/depth/camera_info" />
+    <param name="output_topic"   value="/camera/masked/image_raw" />
+    <param name="debug_topic"    value="/camera/debug/image_raw" />
+    <param name="noise_sigma"    value="0.02" />
+    <param name="publish_debug"  value="$(var publish_debug)" />
+    <param name="sync_slop"      value="0.15" />
+    <param name="use_sim_time"   value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 4. ORB Landmarks + Géométrie Épipolaire → /vslam/pose_raw [arb.] -->
+  <node pkg="pepper_slam_navigation" exec="landmarks_vslam_node" name="landmarks_vslam_node" output="screen">
+    <param name="input_topic"       value="/camera/masked/image_raw" />
+    <param name="camera_info_topic" value="/pepper_robot/camera/front/camera_info" />
+    <param name="max_features"      value="2000" />
+    <param name="min_matches"       value="20" />
+    <param name="lowe_ratio"        value="0.75" />
+    <param name="publish_debug"     value="$(var publish_debug)" />
+    <param name="use_sim_time"      value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 5. Estimateur d'échelle Kalman → /vslam/scale + /vslam/odom [m] -->
+  <node pkg="pepper_slam_navigation" exec="scale_estimator_node" name="scale_estimator_node" output="screen">
+    <param name="process_noise"     value="0.001" />
+    <param name="measurement_noise" value="0.1" />
+    <param name="min_displacement"  value="0.01" />
+    <param name="use_sim_time"      value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 6. Trajectoire vslam → /vslam/trajectory + /vslam/pose -->
+  <node pkg="pepper_slam_navigation" exec="vslam_trajectory_node" name="vslam_trajectory_node" output="screen">
+    <param name="min_distance" value="0.05" />
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 7b. Nuage de points sémantique dense : pixels YOLO → /vslam/semantic_cloud → occupancy grid -->
+  <node pkg="pepper_slam_navigation" exec="semantic_cloud_node" name="semantic_cloud_node" output="screen">
+    <param name="stride"         value="3" />
+    <param name="depth_min"      value="0.05" />
+    <param name="depth_max"      value="5.0" />
+    <param name="map_frame"      value="odom" />
+    <param name="publish_debug"  value="$(var publish_debug)" />
+    <param name="use_sim_time"   value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 7. Occupancy Grid Map : depth augmentée → personnes absentes, tables détectables -->
+  <node pkg="pepper_slam_navigation" exec="visual_occupancy_map_node" name="visual_occupancy_map_node" output="screen">
+    <param name="depth_topic"    value="/camera/depth/augmented" />
+    <param name="cam_info_topic" value="/pepper_robot/camera/depth/camera_info" />
+    <param name="map_frame"      value="odom" />
+    <param name="resolution"     value="0.05" />
+    <param name="width"          value="400" />
+    <param name="height"         value="400" />
+    <param name="origin_x"       value="-10.0" />
+    <param name="origin_y"       value="-10.0" />
+    <param name="l_occ"          value="2.0" />
+    <param name="l_free"         value="-0.4" />
+    <param name="l_min"          value="-5.0" />
+    <param name="l_max"          value="5.0" />
+    <param name="h_min"          value="0.2" />
+    <param name="h_max"          value="1.2" />
+    <param name="depth_min"      value="0.15" />
+    <param name="depth_max"      value="5.0" />
+    <param name="max_points"     value="300" />
+    <param name="publish_debug"  value="$(var publish_debug)" />
+    <param name="publish_rate"   value="1.0" />
+    <param name="use_sim_time"   value="$(var use_sim_time)" />
+  </node>
+
+  <!-- 8. RViz -->
+  <node pkg="rviz2" exec="rviz2" name="rviz2" args="-d $(var rviz_config)" output="log" />
+
+</launch>
