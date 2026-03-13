@@ -43,7 +43,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'yolo_preprocessing_node = pepper_slam_navigation.processing.yolo_preprocessing:main'
+            'yolo_preprocessing_node = pepper_slam_navigation.processing.yolo_preprocessing:main',
+            'tf_to_odom_node = pepper_slam_navigation.processing.tf_to_odom_node:main',
         ],
     },
 )
