@@ -1,0 +1,23 @@
+<launch>
+  <arg name="bag_path" default="$(find-pkg-share pepper_slam_navigation)/resource/Try2" description="Chemin vers le dossier du rosbag" />
+  <arg name="rviz_config" default="$(find-pkg-share pepper_slam_navigation)/config/rviz_config.rviz" description="Chemin vers le fichier RViz" />
+  <arg name="bag_rate" default="1.0" description="Vitesse de lecture du bag" />
+  <arg name="use_sim_time" default="true" />
+  <let name="urdf_path" value="$(find-pkg-share pepper_description)/urdf/pepper.urdf" />
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher" output="screen">
+      <param name="robot_description" type="str" value="$(command 'xacro $(var urdf_path)')" />
+      <param name="use_sim_time" value="$(var use_sim_time)" />
+  </node>
+  <!-- Lecture du rosbag avec QoS override pour tf_static (transient_local) -->
+  <executable
+    cmd="ros2 bag play $(var bag_path)
+         --clock
+         --rate $(var bag_rate)
+         --qos-profile-overrides-path
+         $(find-pkg-share pepper_slam_navigation)/config/qos_override.yaml"
+    output="screen" />
+
+  <!-- Interface de visualisation RViz -->
+  <node pkg="rviz2" exec="rviz2" name="rviz2" args="-d $(var rviz_config)" output="screen" />
+</launch>

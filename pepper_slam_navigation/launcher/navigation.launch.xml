@@ -1,0 +1,77 @@
+<launch>
+
+  <!-- ── Arguments ──────────────────────────────────────────────────────── -->
+  <arg name="map_yaml"
+       default="$(find-pkg-share pepper_slam_navigation)/config/map.yaml"
+       description="Carte d'occupation statique (YAML nav2)" />
+
+  <arg name="use_sim_time"  default="false" />
+
+  <arg name="use_simulator" default="true"
+       description="Lance le simulateur unicycle (false si robot réel branché)" />
+
+  <arg name="rviz_config"
+       default="$(find-pkg-share pepper_slam_navigation)/config/navigation_rviz.rviz"
+       description="Config RViz avec 2D Pose Estimate + 2D Nav Goal" />
+
+  <!-- ── Noeud de navigation (A* + contrôleur + localisation odom) ──────── -->
+  <node pkg="pepper_slam_navigation"
+        exec="navigation_node"
+        name="navigation_node"
+        output="screen">
+    <param name="map_yaml"         value="$(var map_yaml)" />
+    <param name="use_sim_time"     value="$(var use_sim_time)" />
+    <param name="control_rate"     value="10.0" />
+    <param name="goal_tolerance"   value="0.20" />
+    <!-- Vitesses sûres pour Pepper — observé ~0.19 rad/s sur cmd_vel réel -->
+    <param name="linear_speed"     value="0.15" />
+    <param name="angular_speed"    value="0.25" />
+    <param name="heading_gain"     value="1.20" />
+    <param name="waypoint_dist"    value="0.30" />
+    <param name="inflation_radius" value="0.40" />
+    <!-- Rate limiter : montée en vitesse progressive, évite les à-coups -->
+    <param name="accel_linear"     value="0.05" />
+    <param name="accel_angular"    value="0.04" />
+    <!-- Dead-zone : élimine le -0.0 Python et les micro-vibrations -->
+    <param name="dead_zone_v"      value="0.005" />
+    <param name="dead_zone_w"      value="0.010" />
+  </node>
+
+  <!-- ── Simulateur unicycle (désactiver sur robot réel : use_simulator:=false) ── -->
+  <!-- Intègre cmd_vel → publie /odom + TF odom→base_link                         -->
+  <!-- Terminal : print des valeurs cmd_vel et pose toutes les 0.5 s               -->
+  <node pkg="pepper_slam_navigation"
+        exec="robot_simulator_node"
+        name="robot_simulator_node"
+        output="screen"
+        if="$(var use_simulator)">
+    <param name="start_x"   value="0.0" />
+    <param name="start_y"   value="0.0" />
+    <param name="start_yaw" value="0.0" />
+    <param name="sim_rate"  value="20.0" />
+    <param name="verbose"   value="true" />
+  </node>
+
+  <!-- ── TF statique map → odom (identité) ─────────────────────────────── -->
+  <!-- Sans localisation AMCL, map et odom sont le même repère.            -->
+  <node pkg="tf2_ros"
+        exec="static_transform_publisher"
+        name="map_to_odom_tf"
+        args="0 0 0 0 0 0 map odom"
+        output="screen" />
+
+  <!-- ── Visualisation RViz ─────────────────────────────────────────────── -->
+  <!-- Utilise navigation_rviz.rviz qui doit afficher :
+       - Map (/map)
+       - Path (/navigation/path)
+       - Pose initiale (/initialpose)
+       - RobotModel
+       Pour définir la pose initiale : bouton "2D Pose Estimate"
+       Pour définir le goal          : bouton "2D Nav Goal"          -->
+  <node pkg="rviz2"
+        exec="rviz2"
+        name="rviz2"
+        args="-d $(var rviz_config)"
+        output="screen" />
+
+</launch>

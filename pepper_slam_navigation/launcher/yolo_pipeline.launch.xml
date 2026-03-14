@@ -1,0 +1,38 @@
+<launch>
+  <!-- ── Arguments ────────────────────────────────────────────────── -->
+  <arg name="bag_path"
+       default="$(find-pkg-share pepper_slam_navigation)/resource/Try2"
+       description="Chemin vers le dossier du rosbag" />
+  <arg name="rviz_config"
+       default="$(find-pkg-share pepper_slam_navigation)/config/rviz_config.rviz"
+       description="Chemin vers le fichier RViz" />
+  <arg name="bag_rate"    default="1.0"  description="Vitesse de lecture du bag" />
+  <arg name="use_sim_time" default="true" />
+
+  <!-- ── Inclure bag_player (robot_state_publisher + bag play ) ── -->
+  <include file="$(find-pkg-share pepper_slam_navigation)/launcher/bag_player.launch.xml">
+    <arg name="bag_path"     value="$(var bag_path)" />
+    <arg name="rviz_config"  value="$(var rviz_config)" />
+    <arg name="bag_rate"     value="$(var bag_rate)" />
+    <arg name="use_sim_time" value="$(var use_sim_time)" />
+  </include>
+
+  <!-- ── Noeud YOLO : détection et masquage des personnes ─────────── -->
+  <node pkg="pepper_slam_navigation"
+        exec="yolo_preprocessing_node"
+        name="yolo_masking_node"
+        output="screen">
+    <!-- Modèle YOLOv8 (téléchargé automatiquement si absent) -->
+    <param name="model_path"     value="yolov8n-seg.pt" />
+    <param name="confidence"     value="0.45" />
+    <!-- Topic source : image brute en sortie du bag -->
+    <param name="input_topic"    value="/pepper_robot/camera/front/image_raw" />
+    <!-- Topic masqué consommé par ORB-SLAM3 / VO -->
+    <param name="output_topic"   value="/camera/masked/image_raw" />
+    <!-- Topic debug (side-by-side original | masqué) -->
+    <param name="debug_topic"    value="/camera/debug/image_raw" />
+    <param name="publish_debug"  value="true" />
+    <param name="use_sim_time"   value="$(var use_sim_time)" />
+  </node>
+
+</launch>

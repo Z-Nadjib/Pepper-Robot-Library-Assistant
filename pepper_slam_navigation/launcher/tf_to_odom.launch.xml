@@ -1,0 +1,51 @@
+<launch>
+  <!-- ══════════════════════════════════════════════════════════════════
+       tf_to_odom.launch.xml
+       Extrait l'odométrie depuis le TF du rosbag et la publie sur /odom
+  ══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ── Arguments ─────────────────────────────────────────────────── -->
+  <arg name="bag_path"
+       default="$(find-pkg-share pepper_slam_navigation)/resource/Try2"
+       description="Chemin vers le dossier du rosbag" />
+
+  <arg name="use_sim_time"
+       default="true" />
+
+  <arg name="bag_rate"
+       default="1.0"
+       description="Vitesse de lecture du bag" />
+
+  <arg name="parent_frame"
+       default="odom"
+       description="Frame parent du TF (odom)" />
+
+  <arg name="child_frame"
+       default="base_link"
+       description="Frame enfant du TF (base_link)" />
+
+  <arg name="publish_rate"
+       default="1.0"
+       description="Fréquence de publication /odom en Hz" />
+
+  <!-- ── 1. Rosbag Player ───────────────────────────────────────────── -->
+  <executable
+    cmd="ros2 bag play $(var bag_path)
+         --clock
+         --rate $(var bag_rate)
+         --qos-profile-overrides-path
+         $(find-pkg-share pepper_slam_navigation)/config/qos_override.yaml"
+    output="screen" />
+
+  <!-- ── 2. TF to Odom Node ────────────────────────────────────────── -->
+  <node pkg="pepper_slam_navigation"
+        exec="tf_to_odom_node"
+        name="tf_to_odom_node"
+        output="screen">
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+    <param name="parent_frame" value="$(var parent_frame)" />
+    <param name="child_frame"  value="$(var child_frame)" />
+    <param name="publish_rate" value="$(var publish_rate)" />
+  </node>
+
+</launch>
