@@ -1,0 +1,23 @@
+{
+  "le_bon_gros_geant": {
+    "titre": "Le Bon Gros Géant",
+    "auteur": "Roald Dahl",
+    "date_de_publication": "1982 pour la version originale, et 1984 pour la version française.",
+    "resume": "C'est l'histoire de Sophie, une petite fille orpheline enlevée par un géant amical. Contrairement aux autres géants qui dévorent les enfants, le Bon Gros Géant souffle des rêves dans leurs oreilles. Ensemble, ils vont demander l'aide de la Reine d'Angleterre pour arrêter les méchants géants mangeurs d'hommes.",
+    "personnages": "Les personnages principaux sont Sophie, le Bon Gros Géant, les neuf vilains géants et la Reine d'Angleterre."
+  },
+  "codes_secrets": {
+    "titre": "L'Univers des codes secrets : De l'antiquité à Internet",
+    "auteur": "Hervé Lehning",
+    "date_de_publication": "13 juin 2012.",
+    "resume": "C'est un ouvrage passionnant qui explore l'histoire des codes secrets de l'Antiquité jusqu'à l'ère d'Internet. Il explique la cryptographie, la stéganographie, et des exemples historiques comme la machine Enigma ou la sécurité de nos smartphones.",
+    "personnages": "C'est un livre documentaire, il n'y a donc pas de personnages de fiction, mais il parle de grands mathématiciens et d'espions historiques."
+  },
+  "lovecraft": {
+    "titre": "Les Montagnes de la démence",
+    "auteur": "Howard Phillips Lovecraft",
+    "date_de_publication": "1936, dans le magazine Astounding Stories.",
+    "resume": "Le livre raconte l'expédition scientifique du professeur William Dyer en Antarctique en 1930. Après la disparition tragique d'une partie de son équipe, il découvre une immense cité glaciaire terrifiante, bâtie par des créatures très anciennes.",
+    "personnages": "Les personnages principaux sont le géologue William Dyer, l'étudiant Danforth, et le biologiste Lake, qui affronteront les terribles Choses Très Anciennes."
+  }
+}

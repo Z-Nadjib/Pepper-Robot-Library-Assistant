@@ -1,0 +1,5 @@
+<launch>
+  <!-- Lance le node de vision SIFT pour Pepper -->
+  <node pkg="pepper_biblo" exec="pepper_vision" name="pepper_vision_node" output="screen">
+  </node>
+</launch>

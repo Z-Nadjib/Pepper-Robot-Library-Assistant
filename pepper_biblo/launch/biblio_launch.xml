@@ -1,0 +1,12 @@
+<launch>
+  <!-- full system -->
+  <!-- Node 1 : Téléopération Joystick -->
+  <node pkg="pepper_biblo" exec="pepper_teleop" output="screen"/>
+
+  <!-- Node 2 : Vision SIFT -->
+  <node pkg="pepper_biblo" exec="pepper_vision" output="screen"/>
+
+  <!-- Node 3 : Master Dialogue -->
+  <node pkg="pepper_biblo" exec="pepper_biblio_master" output="screen"/>
+
+</launch>
