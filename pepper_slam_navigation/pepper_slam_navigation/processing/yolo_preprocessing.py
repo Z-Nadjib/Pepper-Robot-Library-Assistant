@@ -24,6 +24,7 @@ Topics entrée :
 Topics sortie :
   /camera/masked/image_raw
   /camera/depth/augmented
+  /camera/seg_mask
   /camera/debug/image_raw  (si publish_debug=true)
 """
 
@@ -70,7 +71,7 @@ class YoloMaskingNode(Node):
         # ── Paramètres ────────────────────────────────────────────────────
         self.declare_parameter('model_path',     'yolov8n-seg.pt')
         self.declare_parameter('confidence',      0.45)
-        self.declare_parameter('input_topic',    '/camera/color/image_raw')
+        self.declare_parameter('input_topic',    '/pepper_robot/camera/front/image_raw"')
         self.declare_parameter('depth_topic',    '/pepper_robot/camera/depth/image_raw')
         self.declare_parameter('dep_info_topic', '/pepper_robot/camera/depth/camera_info')
         self.declare_parameter('output_topic',   '/camera/masked/image_raw')
