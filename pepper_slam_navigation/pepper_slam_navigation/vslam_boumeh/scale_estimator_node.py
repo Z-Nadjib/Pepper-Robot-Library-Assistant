@@ -21,9 +21,10 @@ Topics :
 
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, TransformStamped
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Float64
+import tf2_ros
 import numpy as np
 
 
@@ -61,8 +62,9 @@ class ScaleEstimatorNode(Node):
         self.create_subscription(Odometry,    '/odom',           self._odom_cb,   10)
         self.create_subscription(PoseStamped, '/vslam/pose_raw', self._visual_cb, 10)
 
-        self.scale_pub = self.create_publisher(Float64,  '/vslam/scale', 10)
-        self.odom_pub  = self.create_publisher(Odometry, '/vslam/odom',  10)
+        self.scale_pub   = self.create_publisher(Float64,  '/vslam/scale', 10)
+        self.odom_pub    = self.create_publisher(Odometry, '/vslam/odom',  10)
+        self.tf_broadcaster = tf2_ros.TransformBroadcaster(self)
 
         self.get_logger().info(
             f'ScaleEstimatorNode prêt\n'
@@ -143,15 +145,11 @@ class ScaleEstimatorNode(Node):
         odom.header.frame_id = 'odom'
         odom.child_frame_id  = 'base_link'
 
-        # Position scalée
         odom.pose.pose.position.x = visual_pose.pose.position.x * k
         odom.pose.pose.position.y = visual_pose.pose.position.y * k
         odom.pose.pose.position.z = visual_pose.pose.position.z * k
-
-        # orientation inchangée (pas d'échelle sur la rotation)
         odom.pose.pose.orientation = visual_pose.pose.orientation
 
-        # covariance (incertitude sur l'échelle)
         cov = k * 0.1
         odom.pose.covariance = [
             cov,  0,   0,   0,   0,   0,
@@ -161,8 +159,20 @@ class ScaleEstimatorNode(Node):
             0,    0,   0,   0,   0.1, 0,
             0,    0,   0,   0,   0,   0.1,
         ]
-
         self.odom_pub.publish(odom)
+
+        # Broadcast TF odom → base_link depuis la pose visuelle scalée.
+        # Remplace la TF brute des roues dans l'arbre TF → visual_occupancy_map_node
+        # et tous les autres nœuds utilisent automatiquement la vision.
+        tf_msg = TransformStamped()
+        tf_msg.header.stamp    = visual_pose.header.stamp
+        tf_msg.header.frame_id = 'odom'
+        tf_msg.child_frame_id  = 'base_link'
+        tf_msg.transform.translation.x = odom.pose.pose.position.x
+        tf_msg.transform.translation.y = odom.pose.pose.position.y
+        tf_msg.transform.translation.z = odom.pose.pose.position.z
+        tf_msg.transform.rotation      = visual_pose.pose.orientation
+        self.tf_broadcaster.sendTransform(tf_msg)
 
 
 def main(args=None):
