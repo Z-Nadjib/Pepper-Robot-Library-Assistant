@@ -1,0 +1,18 @@
+<launch>
+<!--
+  Fichier : pepper_vision.launch.xml
+  Paquet  : pepper_biblo (dossier launch/)
+
+  Description :
+      Fichier de lancement ROS 2 dédié au nœud de vision uniquement.
+      Ce fichier lance le nœud pepper_vision de manière isolée, sans les
+      autres nœuds du système (teleop, master). Il est utile pour tester
+      la reconnaissance visuelle SIFT indépendamment du reste du scénario.
+
+  Nœud lancé :
+      - pepper_vision : nœud de reconnaissance de couvertures de livres
+        par correspondance SIFT via la caméra frontale de Pepper.
+-->
+  <node pkg="pepper_biblo" exec="pepper_vision" name="pepper_vision_node" output="screen">
+  </node>
+</launch>

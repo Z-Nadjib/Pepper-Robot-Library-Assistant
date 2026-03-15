@@ -1,0 +1,52 @@
+topic: ~book_qa()
+language: frf
+
+# --- topic de Q&A ---
+# --- CONCEPTS ---
+
+concept:(oui) [oui ouais affirmatif "c'est ça" "je veux bien" "s'il te plaît" "volontiers"]
+concept:(non) [non "non merci" "pas besoin" "pas du tout" "c'est bon" "ça ira"]
+
+concept:(q_resume) [résumé "de quoi ça parle" "histoire" "raconte-moi" "le sujet" "le résumé"]
+concept:(q_auteur) [auteur "qui l'a écrit" "qui est l'auteur" écrivain]
+concept:(q_date) [date "date de publication" "quand est-il sorti" "sortie" "année"]
+concept:(q_persos) [personnages "qui sont les personnages" acteurs protagonistes]
+
+# --- ENTRÉE ---
+u:(e:pepperbiblio_start) Alors, avez-vous une question sur ce livre ?
+    u1:(~oui) $pepperbiblio_ask=1
+    u1:(~non) ^goto(FIN)
+    u1:(*) Pardon, avez-vous une question sur ce livre ?
+        u2:(~oui) $pepperbiblio_ask=1
+        u2:(~non) ^goto(FIN)
+        u2:(*) Pas de problème, je vous laisse tranquille. ^goto(FIN)
+
+# --- QUESTION ---
+u:(e:pepperbiblio_ask) Que voulez-vous savoir ? L'auteur, le résumé, la date de publication ou les personnages ?
+    u1:(~q_auteur) $pepperbiblio_query=auteur
+    u1:(~q_resume) $pepperbiblio_query=resume
+    u1:(~q_date) $pepperbiblio_query=date_de_publication
+    u1:(~q_persos) $pepperbiblio_query=personnages
+    u1:(~non) Très bien. ^goto(FIN)
+    u1:(*) Je n'ai pas compris. Voulez-vous le résumé, l'auteur, la date ou les personnages ?
+        u2:(~q_auteur) $pepperbiblio_query=auteur
+        u2:(~q_resume) $pepperbiblio_query=resume
+        u2:(~q_date) $pepperbiblio_query=date_de_publication
+        u2:(~q_persos) $pepperbiblio_query=personnages
+        u2:(*) Désolé, je n'ai pas bien saisi. ^goto(FIN)
+
+# --- RÉPONSE DEPUIS PYTHON ---
+u:(e:pepperbiblio_answer) $pepperbiblio_answer $pepperbiblio_autre=1
+u:(e:pepperbiblio_error) Je n'ai malheureusement pas cette information pour ce livre. $pepperbiblio_autre=1
+
+# --- BOUCLE ---
+u:(e:pepperbiblio_autre) Avez-vous une autre question sur ce livre ?
+    u1:(~oui) $pepperbiblio_ask=1
+    u1:(~non) ^goto(FIN)
+    u1:(*) Je n'ai pas bien compris. Avez-vous une autre question ?
+        u2:(~oui) $pepperbiblio_ask=1
+        u2:(~non) ^goto(FIN)
+        u2:(*) ^goto(FIN)
+
+# --- FIN ---
+proposal: %FIN D'accord, j'espère vous avoir aidé. Bonne lecture et bonne journée !

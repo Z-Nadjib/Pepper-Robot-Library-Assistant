@@ -1,0 +1,13 @@
+topic: ~biblio_confirm()
+language: frf
+
+# topic de confirmation visuelle
+
+# Démarrage de la confirmation : le robot demande à voir la couverture
+u:(e:pepperbiblio_confirm_start) Nous sommes arrivés. Pouvez-vous me montrer la couverture du livre s'il vous plaît ? Je vais l'analyser pour confirmer que c'est bien lui.
+
+# Confirmation positive : la vision a reconnu le bon livre
+u:(e:pepperbiblio_confirm_ok) Parfait, c'est bien le bon livre !
+
+# Erreur : le livre présenté ne correspond pas à celui recherché
+u:(e:pepperbiblio_confirm_error) Ce n'est pas le livre que nous cherchons, pouvez-vous me montrer un autre livre ?

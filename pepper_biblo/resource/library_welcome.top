@@ -1,0 +1,56 @@
+topic: ~biblio_intro()
+language: frf
+
+# --- topic daccueil ---
+# --- CONCEPTS ---
+concept:(salutation) [bonjour salut coucou "hey pepper" "salut pepper"]
+concept:(oui) [oui ouais "s'il te plaît" exact affirmatif "c'est ça" "je veux bien"]
+concept:(non) [non "non merci" "pas besoin" "je regarde juste" "pas du tout"]
+concept:(hesitation) ["je ne sais pas" "aucune idée" "euh" "je cherche"]
+
+concept:(livre_bgg) ["le bon gros géant" "bon gros géant" "géant"]
+concept:(livre_codes) ["l'univers des codes secrets" "codes secrets" "les codes"]
+concept:(livre_demence) ["les montagnes de la démence" "montagnes de la démence" "démence"]
+
+# --- LE DIALOGUE PRINCIPAL ---
+u:(~salutation) ^rand["Bonjour !" "Salut !"] Je suis Pepper, votre assistant de bibliothèque. Est-ce que vous cherchez un livre en particulier aujourd'hui ?
+    
+    # --- SCÉNARIO A : L'utilisateur dit OUI ---
+    u1:(~oui) Très bien. Dites-moi simplement le titre du livre.
+        
+        # Le robot trouve le livre et SAUVEGARDE LE NOM DE MANIÈRE SÉCURISÉE
+        u2:(~livre_bgg) $pepperbiblio_current_book=le_bon_gros_geant Hmm, laissez-moi vérifier... J'ai trouvé ! Suivez-moi, on y va.
+        u2:(~livre_codes) $pepperbiblio_current_book=codes_secrets Hmm, laissez-moi vérifier... J'ai trouvé ! Suivez-moi, on y va.
+        u2:(~livre_demence) $pepperbiblio_current_book=lovecraft Hmm, laissez-moi vérifier... J'ai trouvé ! Suivez-moi, on y va.
+        
+        u2:(~non) Pas de problème, on annule. Bonne visite !
+        u2:(~hesitation) Prenez votre temps. N'hésitez pas à demander à l'accueil.
+        
+        u2:(*) Je n'ai pas bien compris le titre. Pouvez-vous répéter ?
+            u3:(~livre_bgg) $pepperbiblio_current_book=le_bon_gros_geant Ah, cette fois j'ai compris ! Suivez-moi.
+            u3:(~livre_codes) $pepperbiblio_current_book=codes_secrets Ah, cette fois j'ai compris ! Suivez-moi.
+            u3:(~livre_demence) $pepperbiblio_current_book=lovecraft Ah, cette fois j'ai compris ! Suivez-moi.
+            u3:(*) Décidément, j'ai du mal aujourd'hui. Demandez à mes collègues à l'accueil, ce sera plus simple. Bonne journée !
+
+    # --- SCÉNARIO B : L'utilisateur dit NON ---
+    u1:(~non) D'accord ! Bonne visite dans la bibliothèque et à très bientôt.
+
+    # --- SCÉNARIO C : L'utilisateur hésite ---
+    u1:(~hesitation) Prenez votre temps. Si vous cherchez de l'inspiration, allez voir nos nouveautés à l'entrée !
+
+    # --- SCÉNARIO D : FALLBACK ---
+    u1:(*) Pardon, avec le bruit, je n'ai pas compris. Cherchez-vous un livre ?
+        u2:(~oui) D'accord. Quel est le titre ?
+            u3:(~livre_bgg) $pepperbiblio_current_book=le_bon_gros_geant Parfait, suivez-moi !
+            u3:(~livre_codes) $pepperbiblio_current_book=codes_secrets Parfait, suivez-moi !
+            u3:(~livre_demence) $pepperbiblio_current_book=lovecraft Parfait, suivez-moi !
+            
+            u3:(*) Je n'ai pas bien entendu le titre. Pouvez-vous le répéter ?
+                u4:(~livre_bgg) $pepperbiblio_current_book=le_bon_gros_geant Ah super, j'ai compris ! Suivez-moi.
+                u4:(~livre_codes) $pepperbiblio_current_book=codes_secrets Ah super, j'ai compris ! Suivez-moi.
+                u4:(~livre_demence) $pepperbiblio_current_book=lovecraft Ah super, j'ai compris ! Suivez-moi.
+                u4:(*) Je n'arrive vraiment pas à comprendre, désolé. Mes collègues à l'accueil pourront vous aider. Bonne visite !
+                
+        u2:(~non) D'accord, bonne visite !
+        u2:(~hesitation) Pas de problème, regardez tranquillement.
+        u2:(*) Désolé, la communication est difficile. N'hésitez pas à voir avec l'accueil. Bonne visite !

@@ -1,0 +1,33 @@
+<launch>
+<!--
+  Fichier : biblio_launch.xml
+  Paquet  : pepper_biblo (dossier launch/)
+
+  Description :
+      Fichier de lancement ROS 2 principal du projet Pepper Biblio.
+      Ce fichier lance les trois nœuds nécessaires au fonctionnement
+      complet du système d'assistant bibliothécaire :
+
+  Nœuds lancés :
+      1. pepper_teleop : téléopération du robot via un joystick. Permet de
+         déplacer Pepper et d'envoyer le signal d'arrivée à l'étagère (bouton Y).
+      2. pepper_vision : reconnaissance visuelle des couvertures de livres
+         par correspondance SIFT via la caméra frontale de Pepper.
+      3. pepper_biblio_master : nœud principal orchestrant le dialogue
+         (accueil, confirmation visuelle, questions-réponses),la vision et la logique
+         du scénario bibliothèque.
+
+  Utilisation :
+      ros2 launch pepper_biblo biblio_launch.xml
+-->
+
+  <!-- Nœud 1 — Téléopération du robot via le joystick -->
+  <node pkg="pepper_biblo" exec="pepper_teleop" output="screen"/>
+
+  <!-- Nœud 2 — Reconnaissance visuelle SIFT des couvertures de livres -->
+  <node pkg="pepper_biblo" exec="pepper_vision" output="screen"/>
+
+  <!-- Nœud 3 — Orchestration du dialogue et de la logique du scénario -->
+  <node pkg="pepper_biblo" exec="pepper_biblio_master" output="screen"/>
+
+</launch>
