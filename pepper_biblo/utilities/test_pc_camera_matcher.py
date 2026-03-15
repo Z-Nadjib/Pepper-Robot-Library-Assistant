@@ -1,13 +1,43 @@
 #!/usr/bin/env python3
 """
-test_pc_camera_matcher.py
--------------------------
-A simple OpenCV script that uses the PC's webcam to perform SIFT matching 
-against the pre-computed book descriptors.
+Fichier : test_pc_camera_matcher.py
+Paquet  : pepper_biblo (dossier utilities/)
 
-Usage:
+Description :
+    Script de test hors-ligne qui utilise la webcam du PC pour effectuer de la
+    reconnaissance de couvertures de livres par correspondance SIFT en temps
+    réel. Ce script ne dépend pas de ROS 2 et ne nécessite pas le robot Pepper ,
+    il sert à valider le pipeline de reconnaissance visuelle directement sur un
+    ordinateur de développement.
+
+    Le processus de reconnaissance suit les étapes suivantes pour chaque image
+    capturée par la webcam :
+        1. Extraction des keypoints et descripteurs SIFT de l'image courante.
+        2. Comparaison avec les descripteurs pré-calculés de chaque livre
+           (chargés depuis les fichiers .npy générés par extract_sift_descriptors.py).
+        3. Filtrage des correspondances par le test du ratio de Lowe (seuil 0.65).
+        4. Vérification géométrique par homographie (RANSAC) et validation de la
+           forme du polygone projeté (convexité et aire).
+        5. Affichage visuel du résultat : polygone vert autour du livre reconnu
+           avec le titre et le nombre de correspondances.
+
+Entrées :
+    - Flux vidéo en direct provenant de la webcam du PC (index 0).
+    - Fichiers .npy de descripteurs SIFT dans 'resource/sift_descriptors/'.
+    - Images de couvertures dans 'resource/book_covers/' (pour les dimensions).
+
+Sorties :
+    - Affichage d'une fenêtre OpenCV montrant le flux vidéo avec l'annotation
+      visuelle des livres reconnus.
+
+Dépendances internes :
+    - utilities.extract_sift_descriptors : fonctions array_to_keypoints() et
+      load_image_as_gray() pour la désérialisation des keypoints et le
+      chargement des images de couverture.
+
+Utilisation :
     python3 utilities/test_pc_camera_matcher.py
-    (Press 'q' or ESC to quit the camera window)
+    (Appuyer sur 'q' ou Échap pour quitter la fenêtre caméra.)
 """
 
 import os
@@ -15,21 +45,37 @@ import sys
 import cv2
 import numpy as np
 
-# Allow importing from the same directory/package
+# Ajout de la racine du paquet au chemin d'importation Python afin de
+# pouvoir importer le module extract_sift_descriptors depuis utilities/
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PACKAGE_ROOT = os.path.dirname(SCRIPT_DIR)
 sys.path.append(PACKAGE_ROOT)
 
 from utilities.extract_sift_descriptors import array_to_keypoints, load_image_as_gray
 
+# Chemins vers les ressources du projet
 BOOK_COVERS_DIR = os.path.join(PACKAGE_ROOT, 'resource', 'book_covers')
 SIFT_OUTPUT_DIR = os.path.join(PACKAGE_ROOT, 'resource', 'sift_descriptors')
 
-# Minimum good matches to consider the book "recognized"
-MIN_MATCH_COUNT = 45  # Stricter absolute minimum
+# Seuil minimal de bonnes correspondances pour considérer qu'un livre est
+# reconnu. Ce seuil est volontairement strict pour éviter les faux positifs.
+MIN_MATCH_COUNT = 45
 
 def load_book_database():
-    """Loads all book descriptors, keypoints, and cover dimensions."""
+    """Charge la base de données de descripteurs SIFT depuis les fichiers .npy.
+
+    Cette fonction parcourt le dossier 'resource/sift_descriptors/' et charge,
+    pour chaque livre, les keypoints (reconvertis en objets cv2.KeyPoint via
+    array_to_keypoints()), les descripteurs et les dimensions de l'image de
+    couverture originale (nécessaires pour le calcul de l'homographie).
+
+    Retour :
+        dict : Dictionnaire indexé par le nom du livre (stem du fichier).
+               Chaque entrée contient :
+                   - 'keypoints'   : liste d'objets cv2.KeyPoint
+                   - 'descriptors' : matrice NumPy Nx128 (float32)
+                   - 'shape'       : tuple (hauteur, largeur) de la couverture
+    """
     books = {}
     if not os.path.exists(SIFT_OUTPUT_DIR):
         print(f"Error: {SIFT_OUTPUT_DIR} not found.")
@@ -49,8 +95,9 @@ def load_book_database():
             des = np.load(des_path)
             keypoints = array_to_keypoints(kp_array)
             
-            # We need the original image dimension for Homography (drawing the 3D box)
-            # Find the corresponding image file in the covers folder
+            # Recherche de l'image de couverture correspondante pour récupérer
+            # ses dimensions (hauteur, largeur), nécessaires au calcul de
+            # l'homographie lors de la projection du polygone englobant
             img_path = None
             for f in os.listdir(BOOK_COVERS_DIR):
                 if f.startswith(stem) and os.path.isfile(os.path.join(BOOK_COVERS_DIR, f)):
@@ -74,6 +121,18 @@ def load_book_database():
     return books
 
 def main():
+    """Point d'entrée principal du script de test de reconnaissance par webcam.
+
+    Cette fonction orchestre l'ensemble du pipeline de test :
+        1. Chargement de la base de données de descripteurs SIFT.
+        2. Initialisation du détecteur SIFT et du matcher FLANN.
+        3. Ouverture du flux vidéo de la webcam du PC.
+        4. Boucle principale de capture et de reconnaissance en temps réel.
+        5. Libération des ressources à la fermeture.
+
+    Retour :
+        int : Code de retour (0 = succès, 1 = erreur).
+    """
     print("=" * 60)
     print("  PC Camera SIFT Matcher Test")
     print("=" * 60)
@@ -83,16 +142,21 @@ def main():
         print("\n✗ No descriptors found. Please run utilities/extract_sift_descriptors.py first.")
         return 1
         
-    # Initialize SIFT detector for the camera feed
+    # Initialisation du détecteur SIFT pour les images de la webcam
     sift = cv2.SIFT_create()
     
-    # Initialize FLANN-based matcher (faster and cleaner for SIFT)
+    # Initialisation du matcher FLANN (Fast Library for Approximate Nearest
+    # Neighbors). L'algorithme KD-Tree avec 5 arbres est utilisé car il est
+    # particulièrement adapté aux descripteurs SIFT (vecteurs de 128 dimensions).
+    # Le paramètre 'checks=50' contrôle la précision de la recherche
+    # approximative : plus la valeur est élevée, plus la recherche est précise
+    # mais lente.
     FLANN_INDEX_KDTREE = 1
     index_params = dict(algorithm=FLANN_INDEX_KDTREE, trees=5)
     search_params = dict(checks=50) 
     flann = cv2.FlannBasedMatcher(index_params, search_params)
 
-    # Open PC Camera 
+    # Ouverture de la webcam du PC (index 0 = caméra par défaut)
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
         print("\n✗ Error: Could not open webcam.")
@@ -101,15 +165,18 @@ def main():
     print("\n[INFO] Starting camera... Position a book in front of the camera.")
     print("[INFO] Press 'q' or ESC to exit.")
 
+    # --- Boucle principale de capture et de reconnaissance ---
     while True:
         ret, frame = cap.read()
         if not ret:
             print("Failed to grab frame. Exiting.")
             break
             
+        # Conversion de l'image capturée en niveaux de gris (requis par SIFT)
         gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         
-        # 1. Detect SIFT features in the current camera frame
+        # Étape 1 — Détection des keypoints et calcul des descripteurs SIFT
+        # dans l'image courante de la webcam
         scene_kps, scene_des = sift.detectAndCompute(gray_frame, None)
         
         best_book = None
@@ -117,7 +184,7 @@ def main():
         best_good_matches_list = []
         
         if scene_des is not None and len(scene_des) > 0:
-            # 2. Compare against all known books
+            # Étape 2 — Comparaison avec chaque livre de la base de données
             for book_name, book_data in books.items():
                 book_kps = book_data['keypoints']
                 book_des = book_data['descriptors']
@@ -125,15 +192,17 @@ def main():
                 if book_des is None or len(book_des) == 0:
                     continue
                 
-                # KNN Matcher finds the 2 best matches for each descriptor
+                # Recherche des 2 meilleures correspondances pour chaque
+                # descripteur via le matcher KNN (k=2)
                 try:
                     matches = flann.knnMatch(book_des, scene_des, k=2)
                 except cv2.error:
                     continue
                 
-                # Apply Lowe's Ratio Test to filter out ambiguous matches
-                # 0.65 (very strict). It means the best match must be significantly
-                # closer than the second-best match. This kills random noise.
+                # Application du test du ratio de Lowe pour filtrer les
+                # correspondances ambiguës. Le seuil de 0.65 est strict :
+                # la meilleure correspondance doit être significativement plus
+                # proche que la deuxième, ce qui élimine le bruit aléatoire.
                 good_matches = []
                 for m_n in matches:
                     if len(m_n) != 2:
@@ -147,40 +216,49 @@ def main():
                     best_book = book_name
                     best_good_matches_list = good_matches
                     
-        # 3. Draw Homography (bounding box) if we have a solid recognition
+        # Étape 3 — Vérification géométrique par homographie et affichage
+        # du polygone englobant si la reconnaissance est suffisamment fiable
         if best_book and max_good_matches >= MIN_MATCH_COUNT:
             book_data = books[best_book]
             
-            # Extract point coordinates from the good matches
+            # Extraction des coordonnées des points correspondants :
+            # src_pts = points dans l'image de couverture (référence)
+            # dst_pts = points dans l'image de la webcam (scène)
             src_pts = np.float32([ book_data['keypoints'][m.queryIdx].pt for m in best_good_matches_list ]).reshape(-1, 1, 2)
             dst_pts = np.float32([ scene_kps[m.trainIdx].pt for m in best_good_matches_list ]).reshape(-1, 1, 2)
             
-            # Find the perspective transformation (calculates how the book is angled/rotated)
+            # Calcul de la matrice d'homographie par RANSAC (seuil de
+            # reprojection de 5 pixels) pour déterminer la transformation
+            # perspective entre la couverture de référence et la scène
             H, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)
             
             if H is not None:
                 h, w = book_data['shape']
-                # Define the corners of the original book cover image
+                # Définition des quatre coins de l'image de couverture originale
                 pts = np.float32([ [0, 0], [0, h - 1], [w - 1, h - 1], [w - 1, 0] ]).reshape(-1, 1, 2)
                 
-                # Project the corners into the camera frame
+                # Projection des coins dans le repère de l'image caméra via
+                # la transformation perspective calculée
                 dst = cv2.perspectiveTransform(pts, H)
                 
-                # Check if the matched polygon is convex (filters out twisted, false-positive shapes)
+                # Vérification de la convexité du polygone projeté pour
+                # éliminer les formes tordues issues de faux positifs
                 if cv2.isContourConvex(np.int32(dst)):
-                    # Calculate the area of the polygon to filter out tiny false-positive specks
+                    # Calcul de l'aire du polygone pour éliminer les détections
+                    # trop petites (artefacts) ou trop grandes (occupant tout
+                    # l'écran, ce qui indiquerait un faux positif)
                     area = cv2.contourArea(np.int32(dst))
-                    # Also check if the polygon is too huge (taking up the whole screen)
                     frame_area = frame.shape[0] * frame.shape[1]
                     
                     if 5000 < area < (frame_area * 0.9):
                         print(f"[RECOGNIZED] Book: {best_book:<20} Matches: {max_good_matches}")
-                        # Draw the bounding polygon (green outline)
+                        # Tracé du polygone englobant en vert autour du livre
                         frame = cv2.polylines(frame, [np.int32(dst)], True, (0, 255, 0), 3, cv2.LINE_AA)
                         
-                        # Get the top-left corner to put the text
+                        # Positionnement du texte au-dessus du coin supérieur
+                        # gauche du polygone, sur un rectangle noir pour la
+                        # lisibilité
                         top_left = np.int32(dst[0][0])
-                        # Draw a nice background block for text to make it readable
                         text_bg_start = (top_left[0], top_left[1] - 45)
                         text_bg_end = (top_left[0] + 300, top_left[1] + 5)
                         cv2.rectangle(frame, text_bg_start, text_bg_end, (0, 0, 0), -1)
@@ -190,16 +268,16 @@ def main():
                         cv2.putText(frame, f"Matches: {max_good_matches}", (top_left[0] + 5, top_left[1]), 
                                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 200, 0), 1, cv2.LINE_AA)
         
-        # Display the live video feed
+        # Affichage du flux vidéo annoté dans une fenêtre OpenCV
         cv2.imshow("Book Recognition Test (Press 'q' or ESC to quit)", frame)
         
-        # Handle keyboard input
+        # Gestion des entrées clavier : 'q' ou Échap pour quitter
         key = cv2.waitKey(1) & 0xFF
-        if key == ord('q') or key == 27:  # 27 is ESC key
+        if key == ord('q') or key == 27:
             print("\n[INFO] Exiting...")
             break
 
-    # Cleanup
+    # Libération des ressources : fermeture de la webcam et des fenêtres OpenCV
     cap.release()
     cv2.destroyAllWindows()
     return 0
