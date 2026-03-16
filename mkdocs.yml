@@ -1,0 +1,115 @@
+site_name: Pepper_Biblio
+site_description: Documentation technique du système PepperBiblio — robot Pepper assistant bibliothécaire
+site_author: Nadjib Boualem-Zahaf - Rabiai Mehdi Ayoub
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Mode clair
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Mode sombre
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - search.share
+    - content.code.annotate
+    - content.code.copy
+    - content.tabs.link
+    - content.tooltips
+    - toc.follow
+  icon:
+    logo: material/robot
+
+extra:
+  generator: false
+
+extra_css:
+  - assets/extra.css
+
+extra_javascript:
+  - assets/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+      title: Sur cette page
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+plugins:
+  - search:
+      lang: fr
+  - glightbox
+
+nav:
+  - Accueil: index.md
+  - Visual SLAM:
+    - Théorie du V-SLAM: vslam/theorie.md
+    - Architecture du pipeline: vslam/pipeline.md
+    - Noeuds ROS:
+      - Odométrie visuelle (ORB): vslam/noeuds/landmarks.md
+      - Estimation d'échelle: vslam/noeuds/scale_estimator.md
+      - Nuage sémantique: vslam/noeuds/semantic_cloud.md
+      - Carte d'occupation: vslam/noeuds/occupancy_map.md
+    - Prétraitement:
+      - YOLO Preprocessing: vslam/preprocessing/yolo.md
+      - TF → Odométrie: vslam/preprocessing/tf_to_odom.md
+  - Navigation:
+    - Vue d'ensemble: navigation/index.md
