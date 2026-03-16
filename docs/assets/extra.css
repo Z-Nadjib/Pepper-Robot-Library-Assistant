@@ -1,0 +1,117 @@
+/* ───────────────────────────────────────────
+   Pepper SLAM — Custom styles
+─────────────────────────────────────────── */
+
+:root {
+  --pepper-purple: #7c4dff;
+  --pepper-cyan:   #00e5ff;
+  --pepper-dark:   #1a1a2e;
+}
+
+/* Hero math blocks */
+.arithmatex {
+  overflow-x: auto;
+  padding: 0.6rem 0;
+}
+
+/* Equation box highlight */
+.md-typeset .admonition.formula,
+.md-typeset details.formula {
+  border-color: var(--pepper-purple);
+}
+.md-typeset .formula > .admonition-title,
+.md-typeset .formula > summary {
+  background-color: rgba(124, 77, 255, 0.12);
+}
+.md-typeset .formula > .admonition-title::before,
+.md-typeset .formula > summary::before {
+  background-color: var(--pepper-purple);
+  -webkit-mask-image: var(--md-admonition-icon--note);
+          mask-image: var(--md-admonition-icon--note);
+}
+
+/* Code block header */
+.md-typeset .highlight .filename {
+  background: var(--pepper-dark);
+  color: var(--pepper-cyan);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+/* Pipeline diagram container */
+.pipeline-container {
+  background: var(--md-code-bg-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(124, 77, 255, 0.25);
+}
+
+/* Custom table style */
+.md-typeset table:not([class]) th {
+  background: rgba(124, 77, 255, 0.15);
+}
+
+/* Gradient section headings */
+.md-typeset h2 {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--pepper-purple), var(--pepper-cyan)) 1;
+  padding-bottom: 0.3rem;
+}
+
+/* Mermaid diagram centering */
+.md-typeset .mermaid {
+  text-align: center;
+}
+
+/* Tag chips */
+.tag {
+  display: inline-block;
+  background: rgba(124, 77, 255, 0.18);
+  color: var(--pepper-cyan);
+  font-size: 0.72rem;
+  font-family: var(--md-code-font-family);
+  padding: 0.15rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  margin: 0 2px;
+  vertical-align: middle;
+}
+
+/* Sticky nav tabs */
+.md-tabs {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Hover card effect on admonitions */
+.md-typeset .admonition {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.md-typeset .admonition:hover {
+  box-shadow: 0 4px 20px rgba(124, 77, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Node info boxes */
+.node-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.node-meta-item {
+  background: var(--md-code-bg-color);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--pepper-purple);
+  font-size: 0.85rem;
+}
+.node-meta-item strong {
+  display: block;
+  color: var(--pepper-cyan);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.2rem;
+}
