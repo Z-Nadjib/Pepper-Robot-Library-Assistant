@@ -7,6 +7,9 @@
   <div class="node-meta-item"><strong>Sortie</strong>Odométrie métrique</div>
 </div>
 
+!!! success "Remerciements"
+    Merci à **M. Francis COLAS** pour le petit hint sur la VO et le filtre de Kalman — même si le conseil est arrivé un peu tard (notre faute), il a quand même bien servi.
+
 ---
 
 ## Rôle
@@ -45,7 +48,7 @@ Ce nœud résout l'**ambiguïté d'échelle** du VSLAM monoculaire en fusionnant
 
 ---
 
-## Algorithme — Filtre de Kalman 1D
+## Filtre de Kalman 1D
 
 ### État et modèle
 
