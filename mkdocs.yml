@@ -111,5 +111,11 @@ nav:
     - Prétraitement:
       - YOLO Preprocessing: vslam/preprocessing/yolo.md
       - TF → Odométrie: vslam/preprocessing/tf_to_odom.md
+    - Post-traitement:
+      - Fusion de cartes: vslam/postprocessing/map_editor.md
+      - Solidification de carte: vslam/postprocessing/map_solidifier.md
   - Navigation:
     - Vue d'ensemble: navigation/index.md
+    - Navigation autonome (A*): navigation/navigation_node.md
+    - Simulateur robot: navigation/simulator.md
+    - Téléopération: navigation/teleop.md
