@@ -100,6 +100,9 @@ plugins:
 
 nav:
   - Accueil: index.md
+  - Architecture Système: architecture.md
+  - Dialogues et Scénarios: dialogues.md
+  - Vision par SIFT: vision.md
   - Visual SLAM:
     - Théorie du V-SLAM: vslam/theorie.md
     - Architecture du pipeline: vslam/pipeline.md
