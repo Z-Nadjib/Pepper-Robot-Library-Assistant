@@ -42,7 +42,7 @@ Systeme de Q&A structure permettant a l'utilisateur de poser des questions sur l
 
 L'ensemble du systeme est orchestre par un **noeud master** qui gere une machine a etats a 4 phases. Voici l'architecture complete, Pour plus de détails sur l'architecture, consultez la page : [Architecture Systeme](architecture.md)
 
-![Architecture globale du systeme PepperBiblio](assets/ARHCI_GLOB.png){ loading=lazy }
+![Architecture globale du systeme PepperBiblio](assets/images/ARHCI_GLOB.png){ loading=lazy }
 
 !!! tip "Lancement du systeme"
     Le systeme complet se lance en une seule commande :
