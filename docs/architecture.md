@@ -104,7 +104,7 @@ Le detail complet du scenario est presente dans la section [Dialogues et Scenari
 ### SLAM / Navigation
 
 !!! warning "Module non integre"
-    Les modules SLAM et Navigation ont ete developpes separement mais n'ont pas pu etre integres dans l'architecture globale par manque de temps. En consequence, la navigation du robot repose actuellement sur la **teleoperation par joystick** (noeud `pepper_teleop`) en remplacement de la navigation autonome. Pour plus de details sur le travail realise sur le SLAM et la navigation autonome, consultez la page [Visual SLAM](vslam.md).
+    Les modules SLAM et Navigation ont ete developpes separement mais n'ont pas pu etre integres dans l'architecture globale par manque de temps. En consequence, la navigation du robot repose actuellement sur la **teleoperation par joystick** (noeud `pepper_teleop`) en remplacement de la navigation autonome. Pour plus de details sur le travail realise sur le SLAM et la navigation autonome, consultez les pages [Visual SLAM](vslam/theorie.md) et [Navigation](navigation/index.md).
 
 ---
 
