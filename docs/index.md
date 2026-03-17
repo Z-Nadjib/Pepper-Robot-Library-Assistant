@@ -92,8 +92,8 @@ stateDiagram-v2
 | [Architecture Systeme](architecture.md) | Composants, noeuds ROS 2, topics, services et flux de donnees |
 | [Dialogues et Scenarios](dialogues.md) | Detail des 4 phases, fichiers QiChat et diagrammes de sequence |
 | [Vision par SIFT](vision.md) | Pipeline complet de reconnaissance visuelle et outils utilitaires |
-| Visual SLAM | *En cours de redaction par l'equipe SLAM* |
-| Navigation | *En cours de redaction par l'equipe SLAM* |
+| [Visual SLAM](vslam/theorie.md) | Theorie du V-SLAM, pipeline ORB, noeuds ROS et post-traitement des cartes |
+| [Navigation](navigation/index.md) | Navigation autonome A*, simulateur cinematique et teleoperation |
 
 ## Stack Technique
 
